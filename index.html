@@ -14,7 +14,6 @@
       <button data-tab="sucasti">Súčasti</button>
       <button data-tab="instalacia">Inštalácia</button>
       <button data-tab="skratky">Skratky</button>
-      <a href="demo.html">Náhľad</a>
       <a href="https://github.com/MajitelFeatherOS/FeatherOS/releases">Vydania</a>
     </nav>
   </header>
@@ -130,6 +129,18 @@ cd ~/FeatherOS
       btn.textContent = "Skopírované";
       setTimeout(() => btn.textContent = "Kopírovať", 1800);
     }
+    fetch("fotky/zoznam.json").then(r => r.ok ? r.json() : []).then(list => {
+      const g = document.getElementById("gallery");
+      if (!g) return;
+      if (!list.length) {
+        g.innerHTML = '<div class="group"><div class="row"><div><strong>Zatiaľ bez fotiek</strong><small>Nahraj obrázky do priečinka fotky/</small></div></div></div>';
+        return;
+      }
+      g.innerHTML = list.map(i =>
+        '<a class="shot" href="fotky/' + i.file + '" target="_blank">' +
+        '<img src="fotky/' + i.file + '" alt=""><span>' + (i.title || i.file) + '</span></a>'
+      ).join("");
+    }).catch(() => {});
   </script>
 </body>
 </html>

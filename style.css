@@ -241,3 +241,9 @@ pre {
   .ver-box, .side-lbl { display: none; }
   .mock-win { width: 100%; }
 }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.shot { display: block; background: #22262c; border: 1px solid #2f3540; border-radius: 10px; overflow: hidden; text-decoration: none; color: #d6dde6; }
+.shot:hover { border-color: #4a90d9; }
+.shot img { width: 100%; height: 145px; object-fit: cover; display: block; background: #14161a; }
+.shot span { display: block; padding: 8px 10px; font-size: 0.85rem; }
