@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeatherOS – Interaktívny náhľad</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6e8eb;
+      background: radial-gradient(circle at 25% 20%, #1e324a 0%, #14171c 58%, #101216 100%);
+    }
+    .win {
+      position: absolute;
+      background: #181a1d;
+      border: 1px solid #353b45;
+      border-radius: 8px;
+      min-width: 280px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .win.active { border-color: var(--acc, #4a90d9); z-index: 5; }
+    .win.hidden { display: none; }
+    .titlebar {
+      height: 30px;
+      background: #2b2f36;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: move;
+    }
+    .win.active .titlebar { background: var(--acc, #4a90d9); color: #fff; }
+    .wbtns button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .wbtns button:hover { background: rgba(255, 255, 255, 0.18); }
+    .wbody { padding: 12px; font-size: 13px; user-select: text; }
+    .term-out {
+      font-family: monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 145px;
+      max-height: 190px;
+      overflow-y: auto;
+      color: #cfe3f8;
+      margin-bottom: 8px;
+    }
+    .term-in { display: flex; gap: 6px; font-family: monospace; }
+    .term-in input {
+      flex: 1;
+      background: #121417;
+      border: 1px solid #303640;
+      border-radius: 5px;
+      color: #fff;
+      padding: 4px 8px;
+      font-family: monospace;
+    }
+    textarea {
+      width: 100%;
+      height: 165px;
+      background: #141619;
+      color: #e6e8eb;
+      border: 1px solid #303640;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      resize: none;
+    }
+    .swatches { display: flex; gap: 8px; margin-top: 10px; }
+    .sw { width: 26px; height: 26px; border-radius: 6px; border: 2px solid #fff3; cursor: pointer; }
+    .menu {
+      position: fixed;
+      left: 10px;
+      bottom: 42px;
+      width: 220px;
+      background: #22252a;
+      border: 1px solid #353b45;
+      border-radius: 9px;
+      padding: 8px;
+      display: none;
+      z-index: 30;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+    .menu.open { display: block; }
+    .menu button, .menu a {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #e6e8eb;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .menu button:hover, .menu a:hover { background: var(--acc, #4a90d9); color: #fff; }
+    .panel {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 36px;
+      background: #141619;
+      border-top: 1px solid #2b3038;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 25;
+      font-size: 12.5px;
+    }
+    .left { display: flex; align-items: center; gap: 6px; }
+    .pbtn {
+      background: #22252a;
+      border: 1px solid #303640;
+      color: #e6e8eb;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .pbtn.on { background: var(--acc, #4a90d9); border-color: var(--acc, #4a90d9); color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="win active" id="w-term" data-ws="1" style="left:60px;top:52px;width:430px">
+    <div class="titlebar"><span>FeatherOS Terminál</span><span class="wbtns"><button onclick="hideWin('w-term')">—</button><button onclick="hideWin('w-term')">×</button></span></div>
+    <div class="wbody">
+      <div class="term-out" id="tout">FeatherOS ukážkový terminál. Napíš <b>help</b>.<br></div>
+      <form class="term-in" onsubmit="runCmd(event)"><span>$</span><input id="tin" autocomplete="off" placeholder="help, verzia, ls, clear"></form>
+    </div>
+  </div>
+
+  <div class="win" id="w-note" data-ws="1" style="left:520px;top:110px;width:320px">
+    <div class="titlebar"><span>Poznámkový blok</span><span class="wbtns"><button onclick="hideWin('w-note')">—</button><button onclick="hideWin('w-note')">×</button></span></div>
+    <div class="wbody"><textarea id="pad">Poznámky v náhľade FeatherOS.&#10;Okná môžeš ťahať za záhlavie.</textarea></div>
+  </div>
+
+  <div class="win hidden" id="w-set" data-ws="1" style="left:210px;top:120px;width:300px">
+    <div class="titlebar"><span>Ovládacie centrum</span><span class="wbtns"><button onclick="hideWin('w-set')">—</button><button onclick="hideWin('w-set')">×</button></span></div>
+    <div class="wbody">
+      <div>Farba zvýraznenia okien:</div>
+      <div class="swatches">
+        <button class="sw" style="background:#4a90d9" onclick="setAcc('#4a90d9')"></button>
+        <button class="sw" style="background:#2e9e77" onclick="setAcc('#2e9e77')"></button>
+        <button class="sw" style="background:#c76b4a" onclick="setAcc('#c76b4a')"></button>
+        <button class="sw" style="background:#7a68d9" onclick="setAcc('#7a68d9')"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu" id="menu">
+    <button onclick="openWin('w-term')">Terminál</button>
+    <button onclick="openWin('w-note')">Poznámkový blok</button>
+    <button onclick="openWin('w-set')">Ovládacie centrum</button>
+    <a href="index.html">Späť na web FeatherOS</a>
+  </div>
+
+  <footer class="panel">
+    <div class="left">
+      <button class="pbtn on" onclick="document.getElementById('menu').classList.toggle('open')">Štart</button>
+      <button class="pbtn on" data-wsbtn="1" onclick="setWs('1')">1</button>
+      <button class="pbtn" data-wsbtn="2" onclick="setWs('2')">2</button>
+      <button class="pbtn" data-wsbtn="3" onclick="setWs('3')">3</button>
+      <button class="pbtn" data-wsbtn="4" onclick="setWs('4')">4</button>
+    </div>
+    <span id="clk">12:00</span>
+  </footer>
+
+  <script>
+    let curWs = "1", z = 10;
+    const pad = document.getElementById("pad");
+    pad.value = localStorage.getItem("fos_pad") || pad.value;
+    pad.addEventListener("input", () => localStorage.setItem("fos_pad", pad.value));
+
+    function focusWin(w) {
+      document.querySelectorAll(".win").forEach(x => x.classList.remove("active"));
+      w.classList.add("active");
+      w.style.zIndex = ++z;
+    }
+    function openWin(id) {
+      const w = document.getElementById(id);
+      w.dataset.ws = curWs;
+      w.classList.remove("hidden");
+      focusWin(w);
+      document.getElementById("menu").classList.remove("open");
+    }
+    function hideWin(id) { document.getElementById(id).classList.add("hidden"); }
+    function setWs(n) {
+      curWs = n;
+      document.querySelectorAll("[data-wsbtn]").forEach(b => b.classList.toggle("on", b.dataset.wsbtn === n));
+      document.querySelectorAll(".win").forEach(w => {
+        w.style.visibility = (w.dataset.ws === n) ? "visible" : "hidden";
+      });
+    }
+    function setAcc(c) { document.documentElement.style.setProperty("--acc", c); }
+    function runCmd(e) {
+      e.preventDefault();
+      const inp = document.getElementById("tin"), out = document.getElementById("tout");
+      const cmd = inp.value.trim();
+      inp.value = "";
+      if (!cmd) return;
+      if (cmd === "clear") { out.innerHTML = ""; return; }
+      const map = {
+        help: "Príkazy: help, verzia, ls, clear",
+        verzia: "FeatherOS v0.8.6 (ukážka v prehliadači)",
+        ls: "wm  panel  launcher  featheros-notepad"
+      };
+      out.innerHTML += "$ " + cmd.replace(/</g, "&lt;") + "<br>" + (map[cmd] || "Neznámy príkaz (skús help)") + "<br>";
+      out.scrollTop = out.scrollHeight;
+    }
+    document.querySelectorAll(".win").forEach(w => {
+      w.addEventListener("mousedown", () => focusWin(w));
+      const bar = w.querySelector(".titlebar");
+      bar.addEventListener("mousedown", e => {
+        if (e.target.tagName === "BUTTON") return;
+        const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
+        const mv = ev => {
+          w.style.left = Math.max(0, ev.clientX - sx) + "px";
+          w.style.top = Math.max(0, Math.min(window.innerHeight - 66, ev.clientY - sy)) + "px";
+        };
+        const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); };
+        addEventListener("mousemove", mv);
+        addEventListener("mouseup", up);
+      });
+    });
+    const tick = () => {
+      document.getElementById("clk").textContent = new Date().toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+    };
+    tick(); setInterval(tick, 15000);
+  </script>
+</body>
+</html>
