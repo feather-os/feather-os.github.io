@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeatherOS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">F</span>FeatherOS</div>
+    <nav class="nav">
+      <button class="active" data-tab="prehlad">Prehľad</button>
+      <button data-tab="sucasti">Súčasti</button>
+      <button data-tab="instalacia">Inštalácia</button>
+      <button data-tab="skratky">Skratky</button>
+      <a href="https://github.com/MajitelFeatherOS/FeatherOS/releases">Vydania</a>
+    </nav>
+  </header>
+
+  <main class="window">
+    <div class="win-bar">
+      <span>Ovládacie centrum · FeatherOS</span>
+      <div class="win-dots"><i></i><i class="acc"></i><i></i></div>
+    </div>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-lbl">Kategórie</div>
+        <button class="active" data-tab="prehlad">Prehľad</button>
+        <button data-tab="sucasti">Súčasti systému</button>
+        <button data-tab="instalacia">Inštalácia</button>
+        <button data-tab="skratky">Klávesové skratky</button>
+        <div class="ver-box">
+          <strong>Verzia v0.8.6</strong>
+          Xlib (C) + GTK3 (Python)
+        </div>
+      </aside>
+
+      <section class="pane active" id="tab-prehlad">
+        <h1>FeatherOS</h1>
+        <p class="lead">Ľahké a rýchle pracovné prostredie pre Linux s vlastným správcom okien a jednotným tmavým dizajnom.</p>
+
+        <div class="mockup">
+          <div class="mock-win">
+            <div class="mock-title"><span id="mock-name">Terminál · Plocha 1</span><span>— □ ×</span></div>
+            <div class="mock-code" id="mock-out">$ uname -s<br>Linux · FeatherOS wm<br>$ echo "Pripravené"</div>
+          </div>
+          <div class="mock-panel">
+            <div class="ws" id="ws-bar">
+              <span class="on" data-ws="1">1</span>
+              <span data-ws="2">2</span>
+              <span data-ws="3">3</span>
+              <span data-ws="4">4</span>
+            </div>
+            <span>11:46</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row">
+            <div><strong>Zdrojový kód</strong><small>Verejný repozitár projektu na GitHube</small></div>
+            <a class="btn" href="https://github.com/MajitelFeatherOS/FeatherOS">Otvoriť GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="tab-sucasti">
+        <h2>Súčasti systému</h2>
+        <div class="group">
+          <div class="row"><div><strong>Správca okien</strong><small>EWMH/ICCCM, 4 plochy, presúvanie a zmena veľkosti v 8 smeroch</small></div><span class="pill">bin/wm</span></div>
+          <div class="row"><div><strong>Panel a Štart menu</strong><small>Hodiny, prepínač plôch, zvuk, Wi-Fi a Bluetooth</small></div><span class="pill">bin/panel</span></div>
+          <div class="row"><div><strong>Ovládacie centrum</strong><small>Nastavenia vzhľadu, panela a zamknutej obrazovky</small></div><span class="pill">settings</span></div>
+          <div class="row"><div><strong>Natívne nástroje</strong><small>Terminál, správca súborov, poznámkový blok a Polkit agent</small></div><span class="pill">GTK3</span></div>
+          <div class="row"><div><strong>Aktualizátor</strong><small>Sťahovanie nových vydaní priamo z GitHubu</small></div><span class="pill">updater</span></div>
+        </div>
+      </section>
+
+      <section class="pane" id="tab-instalacia">
+        <h2>Inštalácia</h2>
+        <div class="group">
+          <div class="row">
+            <div><strong>Príkaz pre terminál</strong><small>Debian, Ubuntu alebo Lubuntu</small></div>
+            <button class="btn" type="button" onclick="copyCmd(this)">Kopírovať</button>
+          </div>
+        </div>
+        <pre id="cmd">git clone https://github.com/MajitelFeatherOS/FeatherOS.git ~/FeatherOS
+cd ~/FeatherOS
+./install.sh</pre>
+      </section>
+
+      <section class="pane" id="tab-skratky">
+        <h2>Klávesové skratky</h2>
+        <div class="group">
+          <div class="row"><div><strong>Štart menu</strong><small>Otvorenie a zatvorenie zoznamu aplikácií</small></div><span class="pill">Super</span></div>
+          <div class="row"><div><strong>Terminál</strong><small>Otvorenie nového okna terminálu</small></div><span class="pill">Super + Enter</span></div>
+          <div class="row"><div><strong>Zavrieť okno</strong><small>Ukončenie vybranej aplikácie</small></div><span class="pill">Super + Q</span></div>
+          <div class="row"><div><strong>Celá obrazovka</strong><small>Prepnutie režimu fullscreen</small></div><span class="pill">Super + F</span></div>
+          <div class="row"><div><strong>Prepnutie plochy</strong><small>Výber pracovnej plochy 1 až 4</small></div><span class="pill">Super + 1–4</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const wsText = {
+      1: "$ uname -s<br>Linux · FeatherOS wm<br>$ echo \"Pripravené\"",
+      2: "$ ls ~/FeatherOS/bin<br>wm  panel  launcher<br>featheros-notepad",
+      3: "$ cat VERSION<br>0.8.6<br>Vetva: main",
+      4: "$ xrandr --current<br>1366x768 · 96 DPI"
+    };
+    document.querySelectorAll("[data-tab]").forEach(el => {
+      el.addEventListener("click", () => {
+        const t = el.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+        document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + t));
+      });
+    });
+    document.querySelectorAll("#ws-bar span").forEach(s => {
+      s.addEventListener("click", () => {
+        const n = s.dataset.ws;
+        document.querySelectorAll("#ws-bar span").forEach(x => x.classList.toggle("on", x === s));
+        document.getElementById("mock-name").textContent = "Terminál · Plocha " + n;
+        document.getElementById("mock-out").innerHTML = wsText[n];
+      });
+    });
+    function copyCmd(btn) {
+      navigator.clipboard.writeText(document.getElementById("cmd").innerText);
+      btn.textContent = "Skopírované";
+      setTimeout(() => btn.textContent = "Kopírovať", 1800);
+    }
+  </script>
+</body>
+</html>
